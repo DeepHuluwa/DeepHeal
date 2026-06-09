@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepHeal ProteoMap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .hero-bg { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+        .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        .lang-btn.active { background-color: #3b82f6; color: white; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl">DH</div>
+                <div>
+                    <span class="text-2xl font-semibold text-gray-900">DeepHeal</span>
+                    <span id="brand-proteomap" class="text-2xl font-light text-blue-600 ml-1">ProteoMap</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-8 text-sm font-medium">
+                <a href="https://app.deepheal.org" class="nav-link hover:text-blue-600" id="nav-start">Start Analysis</a>
+                <a href="#tcm-section" class="nav-link hover:text-blue-600" id="nav-tcm">TCM Zone</a>
+                <a href="#demoSection" onclick="showDemo(event)" class="nav-link hover:text-blue-600" id="nav-example">Example Datasets</a>
+                <a href="#" class="nav-link hover:text-blue-600" id="nav-paper">Paper</a>
+                <a href="#" class="nav-link hover:text-blue-600" id="nav-api">API</a>
+
+                <!-- Language Switcher -->
+                <div class="flex border rounded-3xl overflow-hidden text-sm">
+                    <button onclick="switchLang('en')" id="btn-en" class="lang-btn active px-5 py-2">English</button>
+                    <button onclick="switchLang('zh')" id="btn-zh" class="lang-btn px-5 py-2">中文</button>
+                </div>
+
+                <button onclick="goToApp()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-2xl text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-upload"></i> <span id="upload-btn">Upload Data</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero-bg text-white py-24">
+        <div class="max-w-5xl mx-auto px-6 text-center">
+            <h1 id="hero-title" class="text-6xl font-bold mb-6">DeepHeal ProteoMap</h1>
+            <p id="hero-subtitle" class="text-2xl mb-8 max-w-2xl mx-auto">Proteomic Phenotype Atlas</p>
+            <p id="hero-desc" class="text-xl opacity-90 mb-12 max-w-2xl mx-auto leading-relaxed">Predict antineoplastic potential from a single proteomics panel; instantly get DRP phenotype classification, CPS-8 toxicity score, drug similarity, and mechanism annotation.</p>
+
+            <div class="flex justify-center gap-6">
+                <button onclick="goToApp()" class="bg-white text-blue-700 hover:bg-gray-100 px-10 py-5 rounded-3xl text-xl font-semibold shadow-xl flex items-center gap-3">
+                    <i class="fas fa-upload"></i> <span id="hero-btn1">Start Analysis</span>
+                </button>
+                <button onclick="showDemo(event)" class="border-2 border-white hover:bg-white/10 px-8 py-5 rounded-3xl text-xl font-medium flex items-center gap-3">
+                    <span id="hero-btn2">View Demo</span>
+                </button>
+            </div>
+
+            <div id="hero-footer" class="mt-16 text-sm opacity-70">Supported: 367 anti-tumor drugs + 30+ TCM natural products</div>
+        </div>
+    </section>
+
+    <!-- Core Features -->
+    <section class="max-w-7xl mx-auto px-6 py-16">
+        <h2 id="features-title" class="text-3xl font-semibold text-center mb-12">Core Features</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white rounded-3xl p-8 card-hover border border-gray-100">
+                <i class="fas fa-brain text-4xl text-blue-600 mb-4"></i>
+                <h3 id="feature1-title" class="text-xl font-semibold mb-2">DeepHeal Latent Projection</h3>
+                <p id="feature1-desc" class="text-gray-600">Project new proteomic profiles into 257-dimensional consensus latent space for precise similarity search</p>
+            </div>
+            <div class="bg-white rounded-3xl p-8 card-hover border border-gray-100">
+                <i class="fas fa-tags text-4xl text-emerald-600 mb-4"></i>
+                <h3 id="feature2-title" class="text-xl font-semibold mb-2">DRP Phenotype Classification</h3>
+                <p id="feature2-desc" class="text-gray-600">Automatically assign 10 Drug Response Phenotypes with confidence</p>
+            </div>
+            <div class="bg-white rounded-3xl p-8 card-hover border border-gray-100">
+                <i class="fas fa-skull-crossbones text-4xl text-red-600 mb-4"></i>
+                <h3 id="feature3-title" class="text-xl font-semibold mb-2">CPS-8 Toxicity Scoring</h3>
+                <p id="feature3-desc" class="text-gray-600">Real-time calculation of cytotoxicity score and Death Tendency</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Results -->
+    <div id="demoSection" class="max-w-7xl mx-auto px-6 py-16 bg-gray-50 hidden">
+        <h2 id="demo-title" class="text-3xl font-semibold mb-8 text-center">Demo Result (JP1302)</h2>
+        <div class="bg-white rounded-3xl shadow-xl p-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <div class="lg:col-span-4 space-y-8">
+                    <div>
+                        <div id="demo-drp-label" class="text-sm text-gray-500">DRP Phenotype</div>
+                        <div id="demo-drp-value" class="text-3xl font-bold text-emerald-600">C4 Genotoxic / p53-apoptosis</div>
+                        <div id="demo-drp-conf" class="text-sm text-gray-500 mt-1">Confidence 94%</div>
+                    </div>
+                    <div>
+                        <div id="demo-cps-label" class="text-sm text-gray-500">CPS-8 Toxicity Score</div>
+                        <div id="demo-cps-value" class="text-5xl font-bold text-red-600">0.89</div>
+                        <div id="demo-cps-text" class="text-red-500 font-medium">High cytotoxicity</div>
+                    </div>
+                </div>
+                <div class="lg:col-span-8">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="bg-gray-50 p-6 rounded-2xl">
+                            <p id="demo-umap-title" class="text-xs font-medium mb-4">DeepHeal UMAP Projection</p>
+                            <div id="demo-umap-placeholder" class="h-64 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-2xl flex items-center justify-center text-3xl font-light text-blue-400 text-center px-4">
+                                Your compound, shown as a red point, lands at the center of the C4 cluster.
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 p-6 rounded-2xl">
+                            <p id="demo-radar-title" class="text-xs font-medium mb-4">CPS-8 Radar Chart</p>
+                            <div id="demo-radar-placeholder" class="h-64 bg-gradient-to-br from-red-100 to-pink-100 rounded-2xl flex items-center justify-center text-3xl font-light text-red-400 text-center px-4">
+                                High toxicity signals are prominent.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TCM Zone -->
+    <section id="tcm-section" class="max-w-7xl mx-auto px-6 py-16">
+        <h2 id="tcm-title" class="text-3xl font-semibold mb-8 text-center">TCM Natural Products Zone</h2>
+        <div class="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-3xl p-12">
+            <p id="tcm-desc" class="text-center text-xl mb-8">30+ self-measured TCM compounds included</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div id="tcm-compound-1" class="bg-white rounded-2xl py-6 shadow">Shikonin / Alkannin</div>
+                <div id="tcm-compound-2" class="bg-white rounded-2xl py-6 shadow">Emodin / Chrysophanol</div>
+                <div id="tcm-compound-3" class="bg-white rounded-2xl py-6 shadow">Evodiamine / Rutaecarpine</div>
+                <div id="tcm-compound-4" class="bg-white rounded-2xl py-6 shadow">Dioscin / Diosgenin</div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-white py-12 text-center">
+        <p class="text-sm opacity-70">DeepHeal ProteoMap © 2026 Fujian University of TCM & Shenyang Pharmaceutical University</p>
+        <p id="footer-desc" class="text-xs mt-2 opacity-50">A proteomic prediction platform integrating the DeepHeal VAE framework and DRP/CPS phenotype classifiers</p>
+    </footer>
+
+    <script>
+        const APP_URL = "https://app.deepheal.org";
+
+        const translations = {
+            en: {
+                "brand-proteomap": "ProteoMap",
+                "hero-title": "DeepHeal ProteoMap",
+                "hero-subtitle": "Proteomic Phenotype Atlas",
+                "hero-desc": "Predict antineoplastic potential from a single proteomics panel; instantly get DRP phenotype classification, CPS-8 toxicity score, drug similarity, and mechanism annotation.",
+                "hero-btn1": "Start Analysis",
+                "hero-btn2": "View Demo",
+                "hero-footer": "Supported: 367 anti-tumor drugs + 30+ TCM natural products",
+                "nav-start": "Start Analysis",
+                "nav-tcm": "TCM Zone",
+                "nav-example": "Example Datasets",
+                "nav-paper": "Paper",
+                "nav-api": "API",
+                "upload-btn": "Upload Data",
+                "features-title": "Core Features",
+                "feature1-title": "DeepHeal Latent Projection",
+                "feature1-desc": "Project new proteomic profiles into 257-dimensional consensus latent space for precise similarity search",
+                "feature2-title": "DRP Phenotype Classification",
+                "feature2-desc": "Automatically assign 10 Drug Response Phenotypes with confidence",
+                "feature3-title": "CPS-8 Toxicity Scoring",
+                "feature3-desc": "Real-time calculation of cytotoxicity score and Death Tendency",
+                "demo-title": "Demo Result (JP1302)",
+                "demo-drp-label": "DRP Phenotype",
+                "demo-drp-value": "C4 Genotoxic / p53-apoptosis",
+                "demo-drp-conf": "Confidence 94%",
+                "demo-cps-label": "CPS-8 Toxicity Score",
+                "demo-cps-value": "0.89",
+                "demo-cps-text": "High cytotoxicity",
+                "demo-umap-title": "DeepHeal UMAP Projection",
+                "demo-umap-placeholder": "Your compound, shown as a red point, lands at the center of the C4 cluster.",
+                "demo-radar-title": "CPS-8 Radar Chart",
+                "demo-radar-placeholder": "High toxicity signals are prominent.",
+                "tcm-title": "TCM Natural Products Zone",
+                "tcm-desc": "30+ self-measured TCM compounds included",
+                "tcm-compound-1": "Shikonin / Alkannin",
+                "tcm-compound-2": "Emodin / Chrysophanol",
+                "tcm-compound-3": "Evodiamine / Rutaecarpine",
+                "tcm-compound-4": "Dioscin / Diosgenin",
+                "footer-desc": "A proteomic prediction platform integrating the DeepHeal VAE framework and DRP/CPS phenotype classifiers"
+            },
+            zh: {
+                "brand-proteomap": "ProteoMap",
+                "hero-title": "DeepHeal ProteoMap",
+                "hero-subtitle": "蛋白质组表型连接图谱",
+                "hero-desc": "通过单一蛋白质组学面板预测抗肿瘤潜力；立即获得 DRP 表型分类、CPS-8 毒性评分、药物相似性与机制注释。",
+                "hero-btn1": "开始分析",
+                "hero-btn2": "查看示例结果",
+                "hero-footer": "已支持 367 个抗肿瘤药物 + 30+ TCM天然产物",
+                "nav-start": "开始分析",
+                "nav-tcm": "TCM专区",
+                "nav-example": "示例数据集",
+                "nav-paper": "论文",
+                "nav-api": "API",
+                "upload-btn": "上传数据",
+                "features-title": "核心功能",
+                "feature1-title": "DeepHeal Latent投影",
+                "feature1-desc": "将新蛋白质组profile投影到257维共识latent空间，实现精确相似性搜索",
+                "feature2-title": "DRP表型分类",
+                "feature2-desc": "自动给出10类Drug Response Phenotype + 置信度",
+                "feature3-title": "CPS-8毒性评分",
+                "feature3-desc": "实时计算细胞毒性评分与Death Tendency",
+                "demo-title": "示例结果演示（JP1302）",
+                "demo-drp-label": "DRP表型",
+                "demo-drp-value": "C4 Genotoxic / p53-apoptosis",
+                "demo-drp-conf": "置信度 94%",
+                "demo-cps-label": "CPS-8毒性评分",
+                "demo-cps-value": "0.89",
+                "demo-cps-text": "High cytotoxicity",
+                "demo-umap-title": "DeepHeal UMAP投影",
+                "demo-umap-placeholder": "您的化合物（红点）落在C4簇中心",
+                "demo-radar-title": "CPS-8雷达图",
+                "demo-radar-placeholder": "高毒性信号显著",
+                "tcm-title": "TCM天然产物专区",
+                "tcm-desc": "已收录30+个团队自测TCM化合物",
+                "tcm-compound-1": "紫草素 / 阿卡宁",
+                "tcm-compound-2": "大黄素 / 大黄酚",
+                "tcm-compound-3": "吴茱萸碱 / 吴茱萸次碱",
+                "tcm-compound-4": "薯蓣皂苷 / 薯蓣皂素",
+                "footer-desc": "一个整合DeepHeal VAE框架与DRP/CPS表型分类器的蛋白质组预测平台"
+            }
+        };
+
+        function switchLang(lang) {
+            const normalizedLang = lang === "zh" ? "zh" : "en";
+            document.documentElement.setAttribute("data-lang", normalizedLang);
+            document.documentElement.setAttribute("lang", normalizedLang === "zh" ? "zh-CN" : "en");
+
+            Object.keys(translations[normalizedLang]).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = translations[normalizedLang][id];
+            });
+
+            document.getElementById("btn-en").classList.toggle("active", normalizedLang === "en");
+            document.getElementById("btn-zh").classList.toggle("active", normalizedLang === "zh");
+        }
+
+        function goToApp() {
+            window.location.href = APP_URL;
+        }
+
+        function showDemo(event) {
+            if (event) event.preventDefault();
+            document.getElementById("demoSection").classList.remove("hidden");
+            document.getElementById("demoSection").scrollIntoView({ behavior: "smooth" });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            switchLang("en");
+        });
+
+        console.log("%cDeepHeal ProteoMap bilingual webpage loaded. Default language: English.", "color:#3b82f6;font-weight:bold");
+    </script>
+</body>
+</html>
